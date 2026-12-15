@@ -1,0 +1,63 @@
+/* Custom CSS 1: small additions for the Bootstrap (Freelancer theme) pages.
+   Loaded after css/styles.css so these rules extend the theme without editing it. */
+
+.resume-item {
+    border-left: 4px solid var(--bs-secondary);
+    padding-left: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.bg-primary .resume-item {
+    border-left-color: #ffffff;
+}
+
+.resume-item:last-child {
+    margin-bottom: 0;
+}
+
+.resume-role {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.resume-org {
+    font-style: italic;
+    margin-bottom: 0.25rem;
+}
+
+.resume-meta {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-bottom: 0.75rem;
+}
+
+.resume-item ul {
+    margin-bottom: 0;
+    padding-left: 1.1rem;
+}
+
+.resume-item li + li {
+    margin-top: 0.35rem;
+}
+
+.skill-pill {
+    display: inline-block;
+    margin: 0 0.4rem 0.6rem 0;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid #ffffff;
+    border-radius: 2rem;
+    font-weight: 700;
+}
+
+.quiz-card {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 2px solid var(--bs-secondary);
+    border-radius: 0.5rem;
+}
+
+.contact-line a {
+    color: inherit;
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Alani flavor are you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  /* Layout: one centered column. Start card, then one question at a time with a progress bar, then a result card with a big gradient orb. */
+  :root {
+    --bg: #f6f4fc;
+    --fg: #1a1630;
+    --muted: #5b5672;
+    --surface: #ffffff;
+    --line: #d9d4ec;
+    --accent: #5b2ee6;
+    --on-accent: #ffffff;
+    --cosmic-1: #6d3df5;
+    --cosmic-2: #ff6fd8;
+    --hawaii-1: #ff6a3d;
+    --hawaii-2: #ffc933;
+    --arctic-1: #139ff2;
+    --arctic-2: #7fe3ff;
+    --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #110f1e;
+      --fg: #f3f0ff;
+      --muted: #aaa4c6;
+      --surface: #1c1930;
+      --line: #322d4f;
+      --accent: #a98bff;
+      --on-accent: #14102a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #110f1e;
+    --fg: #f3f0ff;
+    --muted: #aaa4c6;
+    --surface: #1c1930;
+    --line: #322d4f;
+    --accent: #a98bff;
+    --on-accent: #14102a;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; display: grid; gap: 20px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin: 0;
+  }
+  h1, h2 {
+    font-family: var(--font-display); font-weight: 800; line-height: 1.05;
+    margin: 0; text-wrap: balance; letter-spacing: -0.02em;
+  }
+  h1 { font-size: clamp(2.4rem, 9vw, 3.6rem); }
+  h2 { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 46ch; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 24px; display: grid; gap: 20px; min-width: 0;
+  }
+
+  .btn {
+    font: inherit; font-weight: 700; cursor: pointer; border: 0;
+    background: var(--accent); color: var(--on-accent);
+    padding: 14px 22px; border-radius: 999px; justify-self: start;
+    transition: transform 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* start */
+  .dots { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dot {
+    width: 54px; height: 54px; border-radius: 50%;
+  }
+  .dot.cosmic { background: linear-gradient(140deg, var(--cosmic-1), var(--cosmic-2)); }
+  .dot.hawaii { background: linear-gradient(140deg, var(--hawaii-1), var(--hawaii-2)); }
+  .dot.arctic { background: linear-gradient(140deg, var(--arctic-1), var(--arctic-2)); }
+
+  /* progress */
+  .progress-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; flex: 1; }
+  .bar > span {
+    display: block; height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--cosmic-1), var(--cosmic-2), var(--hawaii-2), var(--arctic-1));
+    background-size: 400% 100%;
+    transition: width 0.35s ease;
+  }
+  .count { font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* answers */
+  .answers { display: grid; gap: 12px; }
+  .answer {
+    font: inherit; text-align: left; cursor: pointer; width: 100%;
+    background: var(--bg); color: var(--fg);
+    border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 16px 18px; display: flex; gap: 14px; align-items: center;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .answer:hover { border-color: var(--accent); transform: translateX(4px); }
+  .answer .emoji-free-mark {
+    flex: none; width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--muted);
+  }
+  .answer.picked { border-color: var(--accent); background: var(--surface); }
+  .answer.picked .emoji-free-mark { background: var(--accent); border-color: var(--accent); }
+
+  /* result */
+  .orb-wrap { display: grid; place-items: center; padding-block: 8px; }
+  .orb {
+    width: min(220px, 60vw); aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,0.75), rgba(255,255,255,0) 38%),
+      linear-gradient(145deg, var(--c1), var(--c2));
+    box-shadow: 0 24px 60px -18px var(--c1);
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .result-name { text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .result-name h2 { font-size: clamp(2rem, 8vw, 3rem); }
+  .tag {
+    display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 700;
+    border: 1.5px solid var(--line); color: var(--muted);
+  }
+  .blurb { color: var(--muted); text-align: center; max-width: 48ch; margin: 0 auto; }
+  .tally { display: grid; gap: 10px; }
+  .tally-row { display: grid; grid-template-columns: 9.5rem 1fr auto; gap: 12px; align-items: center; font-size: 15px; }
+  .tally-row .track { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .tally-row .fill { height: 100%; border-radius: 99px; }
+  .tally-row .num { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; }
+  .share {
+    background: var(--bg); border: 1.5px dashed var(--line); border-radius: 14px;
+    padding: 12px 14px; font-size: 15px; user-select: all; overflow-wrap: anywhere;
+  }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .note { font-size: 13px; color: var(--muted); }
+  .back { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; justify-self: start; }
+  .back:hover { text-decoration: underline; }
+
+  @media (max-width: 440px) {
+    .tally-row { grid-template-columns: 1fr auto; }
+    .tally-row .track { grid-column: 1 / -1; order: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb { animation: none; }
+    .btn, .answer, .bar > span { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <a class="back" href="index.html">&larr; Back to Claire's r&eacute;sum&eacute;</a>
+
+  <section id="start" class="wrap" style="gap:20px">
+    <p class="eyebrow">Unofficial flavor quiz</p>
+    <h1>Which Alani flavor are you?</h1>
+    <p class="lede">Seven quick questions about your weekends, your playlists and your snacks. At the end you get matched with one of three flavors: Cosmic Stardust, Hawaiian Shaved Ice or Arctic Blue Raspberry.</p>
+    <div class="dots" aria-hidden="true">
+      <span class="dot cosmic"></span><span class="dot hawaii"></span><span class="dot arctic"></span>
+    </div>
+    <button class="btn" id="begin" type="button">Start the quiz</button>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="progress-row">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="bar"><span id="barfill"></span></div>
+      <span class="count" id="count">1 of 7</span>
+    </div>
+    <h2 id="question" tabindex="-1"></h2>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <p class="eyebrow" style="text-align:center">Your flavor is</p>
+    <div class="orb-wrap"><div class="orb" id="orb" aria-hidden="true"></div></div>
+    <div class="result-name">
+      <h2 id="rname" tabindex="-1"></h2>
+      <span class="tag" id="rtag"></span>
+    </div>
+    <p class="blurb" id="rblurb"></p>
+    <div class="tally" id="tally"></div>
+    <p class="share" id="share"></p>
+    <div class="actions">
+      <button class="btn" id="copy" type="button">Copy result</button>
+      <button class="btn ghost" id="retake" type="button">Take it again</button>
+    </div>
+    <p class="note" id="copynote" aria-live="polite"></p>
+  </section>
+
+  <p class="note">Fan-made for fun and not affiliated with or endorsed by Alani Nu.</p>
+</main>
+
+<script>
+  var FLAVORS = {
+    cosmic: {
+      name: "Cosmic Stardust",
+      tag: "The Dreamer",
+      c1: "var(--cosmic-1)", c2: "var(--cosmic-2)",
+      blurb: "You like things a little mysterious and a lot sparkly. Your best ideas show up after dark, your playlist has a mood for every hour, and you are always the one pointing out the stars. Cosmic Stardust matches that dreamy, glow-up energy."
+    },
+    hawaii: {
+      name: "Hawaiian Shaved Ice",
+      tag: "The Sunshine Starter",
+      c1: "var(--hawaii-1)", c2: "var(--hawaii-2)",
+      blurb: "You bring the good mood wherever you go. Plans are loose, the vibe is warm, and somehow everyone ends up having a better day because you showed up. Hawaiian Shaved Ice is made for your bright, easygoing energy."
+    },
+    arctic: {
+      name: "Arctic Blue Raspberry",
+      tag: "The Cool Operator",
+      c1: "var(--arctic-1)", c2: "var(--arctic-2)",
+      blurb: "You are sharp, focused and always one step ahead. You like a plan, a clean checklist and something ice cold in your hand while you cross things off. Arctic Blue Raspberry fits your crisp, locked-in energy."
+    }
+  };
+
+  // Each answer awards one point to one flavor: c = cosmic, h = hawaii, a = arctic.
+  // The order of flavors changes from question to question so no position is always "right".
+  var QUESTIONS = [
+    { q: "It is Saturday and nothing is scheduled. What are you doing?", a: [
+      ["Beach day with sandals and zero plans", "h"],
+      ["Gym first, then every errand done by 10am", "a"],
+      ["A late drive with the windows down and a good playlist", "c"] ] },
+    { q: "Pick the playlist for your next road trip.", a: [
+      ["Hype rap and club remixes", "a"],
+      ["Dreamy synth pop that sounds like 2am", "c"],
+      ["Beachy indie and feel-good throwbacks", "h"] ] },
+    { q: "What is your phone wallpaper?", a: [
+      ["A sunset over the ocean", "h"],
+      ["A snowy mountain ridge", "a"],
+      ["A night sky full of stars", "c"] ] },
+    { q: "What is your role in the group chat?", a: [
+      ["The planner who sends the itinerary", "a"],
+      ["The hype friend who invites everyone", "h"],
+      ["The one who sends strange, perfect memes at midnight", "c"] ] },
+    { q: "Choose a snack.", a: [
+      ["Sour candy straight from the freezer", "a"],
+      ["Mango slices with a little chili", "h"],
+      ["Dark chocolate and mixed berries", "c"] ] },
+    { q: "Which superpower do you want?", a: [
+      ["Reading the stars to know what is coming", "c"],
+      ["Freezing time so you can finish everything", "a"],
+      ["Making perfect weather wherever you go", "h"] ] },
+    { q: "Pick a vacation.", a: [
+      ["A desert cabin for a night of stargazing", "c"],
+      ["A ski trip with fresh powder", "a"],
+      ["A beach resort with a drink in a coconut", "h"] ] }
+  ];
+
+  var idx = 0;
+  var picks = [];
+
+  var el = function (id) { return document.getElementById(id); };
+  var startEl = el("start"), quizEl = el("quiz"), resultEl = el("result");
+
+  function show(which) {
+    startEl.hidden = which !== "start";
+    quizEl.hidden = which !== "quiz";
+    resultEl.hidden = which !== "result";
+  }
+
+  function renderQuestion() {
+    var item = QUESTIONS[idx];
+    el("question").textContent = item.q;
+    el("count").textContent = (idx + 1) + " of " + QUESTIONS.length;
+    el("barfill").style.width = ((idx) / QUESTIONS.length * 100) + "%";
+    el("bar").setAttribute("aria-valuenow", String(idx));
+    var box = el("answers");
+    box.innerHTML = "";
+    item.a.forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "answer";
+      var mark = document.createElement("span");
+      mark.className = "emoji-free-mark";
+      var label = document.createElement("span");
+      label.textContent = pair[0];
+      b.appendChild(mark);
+      b.appendChild(label);
+      b.addEventListener("click", function () { choose(b, pair[1]); });
+      box.appendChild(b);
+    });
+  }
+
+  var locked = false;
+  function choose(button, flavor) {
+    if (locked) return;
+    locked = true;
+    button.classList.add("picked");
+    picks.push(flavor);
+    setTimeout(function () {
+      locked = false;
+      idx += 1;
+      if (idx >= QUESTIONS.length) {
+        el("barfill").style.width = "100%";
+        showResult();
+      } else {
+        renderQuestion();
+        el("question").focus();
+      }
+    }, 280);
+  }
+
+  function score() {
+    var s = { c: 0, h: 0, a: 0 };
+    var last = { c: -1, h: -1, a: -1 };
+    picks.forEach(function (p, i) { s[p] += 1; last[p] = i; });
+    var order = ["c", "h", "a"].sort(function (x, y) {
+      if (s[y] !== s[x]) return s[y] - s[x];
+      return last[y] - last[x]; // a tie goes to the flavor you picked most recently
+    });
+    return { s: s, order: order };
+  }
+
+  var KEY = { c: "cosmic", h: "hawaii", a: "arctic" };
+
+  function showResult() {
+    var r = score();
+    var top = FLAVORS[KEY[r.order[0]]];
+    el("orb").style.setProperty("--c1", top.c1);
+    el("orb").style.setProperty("--c2", top.c2);
+    el("rname").textContent = top.name;
+    el("rtag").textContent = top.tag;
+    el("rblurb").textContent = top.blurb;
+
+    var tally = el("tally");
+    tally.innerHTML = "";
+    r.order.forEach(function (k) {
+      var f = FLAVORS[KEY[k]];
+      var row = document.createElement("div");
+      row.className = "tally-row";
+      var name = document.createElement("span");
+      name.textContent = f.name;
+      var track = document.createElement("span");
+      track.className = "track";
+      var fill = document.createElement("span");
+      fill.className = "fill";
+      fill.style.display = "block";
+      fill.style.width = (r.s[k] / QUESTIONS.length * 100) + "%";
+      fill.style.background = "linear-gradient(90deg," + f.c1 + "," + f.c2 + ")";
+      track.appendChild(fill);
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = r.s[k] + " of " + QUESTIONS.length;
+      row.appendChild(name);
+      row.appendChild(track);
+      row.appendChild(num);
+      tally.appendChild(row);
+    });
+
+    el("share").textContent = "I got " + top.name + " (" + top.tag + ") on the Alani flavor quiz. Which one are you?";
+    el("copynote").textContent = "";
+    show("result");
+    el("rname").focus();
+  }
+
+  el("begin").addEventListener("click", function () {
+    idx = 0; picks = [];
+    show("quiz");
+    renderQuestion();
+    el("question").focus();
+  });
+
+  el("retake").addEventListener("click", function () {
+    idx = 0; picks = [];
+    show("start");
+    window.scrollTo(0, 0);
+  });
+
+  el("copy").addEventListener("click", function () {
+    var text = el("share").textContent;
+    var note = el("copynote");
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(el("share"));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      note.textContent = "Copy didn't work here. The text is selected, so press Ctrl+C or Cmd+C.";
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        note.textContent = "Copied. Send it to a friend.";
+      }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  show("start");
+</script>
+
+</body>
+</html>

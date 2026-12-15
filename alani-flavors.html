@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Claire's Alani Corner</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/custom2.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+    <div class="page">
+
+        <!-- Navigation back to the professional pages and on to the game -->
+        <div class="topbar">
+            <a href="index.html">&larr; Back to my r&eacute;sum&eacute;</a>
+            <a href="alani-game.html">Take the flavor quiz &rarr;</a>
+        </div>
+
+        <h1 id="top">Claire's Alani Corner</h1>
+        <p class="tagline">Rankings, a video, and a chart for the energy drink I think about the most.</p>
+
+        <!-- Unordered list with an ordered list nested inside it; each item is an on-page anchor -->
+        <div class="block guide">
+            <h2>On this page</h2>
+            <ul>
+                <li>
+                    <a href="#flavors">Best Alani Flavors (from Claire's humble&mdash;yet expert&mdash;opinion)</a>
+                    <ol>
+                        <li>Cherry Twist</li>
+                        <li>Pink Slush</li>
+                        <li>Blue Slush</li>
+                        <li>Cotton Candy</li>
+                        <li>Hawaiian Shaved Ice</li>
+                    </ol>
+                </li>
+                <li><a href="#me">How I feel about Alani</a></li>
+                <li><a href="#video">Watch this</a></li>
+                <li><a href="#chart">A chart about caffeine and sugar</a></li>
+                <li><a href="alani-game.html">Which Alani flavor are you? (quiz)</a></li>
+            </ul>
+        </div>
+
+        <div class="block" id="flavors">
+            <h2>The Ranking</h2>
+            <p>These are my five favorites, in order. The list above shows the full ranking, and the number one spot goes to Cherry Twist. Not sure which flavor fits you? The <a href="alani-game.html">flavor quiz</a> will pick one.</p>
+            <p class="back-to-top"><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="block" id="me">
+            <h2>How I Feel About Alani</h2>
+            <figure class="cat">
+                <img src="assets/alani-cat.png" alt="A white cat staring up at a can of Alani with the word ME written below">
+                <figcaption>Me, every time I see a cold can.</figcaption>
+            </figure>
+            <p class="back-to-top"><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="block" id="video">
+            <h2>Watch This</h2>
+            <div class="video-box">
+                <iframe src="https://www.youtube.com/embed/YOetJJiu9u0" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <p class="back-to-top"><a href="#top">Back to top</a></p>
+        </div>
+
+        <div class="block" id="chart">
+            <h2>Caffeine and Sugar in Drinks</h2>
+            <p>This interactive chart compares the caffeine and sugar in hundreds of drinks. Hover over or click a point to see details. It comes from a <a href="https://www.tableau.com/blog/measuring-sugar-and-caffeine-drinks" target="_blank" rel="noopener">Tableau blog post</a>.</p>
+            <div class="chart-box">
+                <tableau-viz id="tableauViz" src="https://public.tableau.com/views/CaffeineandSugarinDrinks/whatsyourpick-me-up" toolbar="bottom" hide-tabs></tableau-viz>
+            </div>
+            <p class="back-to-top"><a href="#top">Back to top</a></p>
+        </div>
+
+    </div>
+</body>
+</html>
